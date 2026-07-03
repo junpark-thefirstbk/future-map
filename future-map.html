@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark only">
+<meta name="theme-color" content="#0a0c11">
+<title>AI 미래 지도 · Future Map — 프롬프트 한 줄 아래의 세계</title>
+<meta name="description" content="챗봇 한 줄 아래로 이어지는 AI 산업 전체 + 피지컬 AI(로보틱스) 밸류체인을 한 장에 담은 인터랙티브 지도. 초심자부터 전문가까지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --l1:#3fd0c9;--l2:#4aa8ff;--l3:#6f7dff;--l4:#9b6cff;--l5:#e85aa8;--l6:#f0813f;--l7:#f5b301;--l8:#c98b52;
+    --r1:#58d0a6;--r2:#86d94f;--r3:#c2d84a;--r4:#e6bf46;--r5:#d68f46;
+    --orbit:#8b95a7;
+    --bg:#0a0c11;--bg2:#0e1118;--card:#141821;--card-hi:#1a1f2b;
+    --line:rgba(255,255,255,.09);--line-hi:rgba(255,255,255,.16);
+    --ink:#eef1f6;--muted:#98a1b2;--faint:#6b7486;
+    --serif:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;background:#0a0c11}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(74,168,255,.07),transparent 60%),radial-gradient(900px 500px at 0% 100%,rgba(245,179,1,.06),transparent 55%),var(--bg);background-color:#0a0c11;color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  header{padding:56px 0 8px;position:relative}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:linear-gradient(180deg,var(--l1),var(--l7));box-shadow:0 0 12px var(--l3)}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,6vw,64px);line-height:1.03;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 20%,#a9b6ff 60%,#ffd58a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:18px;max-width:17ch}
+  .thesis{font-size:clamp(15px,2vw,18px);color:var(--muted);max-width:64ch}
+  .thesis b{color:var(--ink);font-weight:600}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px}
+  .seg{display:inline-flex;border:1px solid var(--line-hi);border-radius:999px;overflow:hidden;background:var(--bg2)}
+  .seg button{font-family:var(--body);font-size:13px;font-weight:500;padding:8px 16px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .tool-btn{font-family:var(--body);font-size:13px;padding:8px 14px;border:1px solid var(--line-hi);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+  .tool-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .toolbar .hint{font-size:12px;color:var(--faint)}
+
+  .intro{margin-top:26px;display:grid;gap:16px}
+  .panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--bg2),transparent);padding:20px}
+  .panel h2{font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .panel h2 .tick{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.1em}
+  .lead{font-size:14.5px;color:var(--ink);line-height:1.7;max-width:78ch}
+  .lead b{color:#fff}
+  .analogy{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px;margin-top:4px}
+  .an{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  .an i{width:9px;height:9px;border-radius:3px;flex:none;margin-top:4px;background:var(--c)}
+  .an b{color:var(--ink);font-weight:600}
+  .timeline{display:flex;gap:0;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .tl{flex:1;min-width:132px;padding:0 14px;border-left:2px solid var(--line-hi);position:relative}
+  .tl:first-child{padding-left:0;border-left:0}
+  .tl .yr{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--l2)}
+  .tl .ev{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+
+  .map{border:1px solid var(--line-hi);border-radius:18px;background:linear-gradient(180deg,var(--bg2),transparent);padding:20px 20px 22px}
+  .map-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .map-h .t{font-family:var(--serif);font-weight:600;font-size:17px}
+  .map-h .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .map-cap{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+  .map-cap b{color:var(--ink)}
+  .mrow{display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card);position:relative;cursor:pointer;transition:.15s}
+  .mrow:hover{border-color:var(--ac);background:var(--card-hi)}
+  .mrow::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--ac);box-shadow:0 0 16px -2px var(--ac)}
+  .mrow .mcode{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ac);flex:none;width:26px}
+  .mrow .mname{font-family:var(--serif);font-weight:600;font-size:14px;flex:none}
+  .mrow .mhot{font-family:var(--mono);font-size:9.5px;font-weight:700;color:#0a0c11;background:var(--l5);padding:2px 6px;border-radius:5px}
+  .mrow .mmetric{font-family:var(--mono);font-size:11px;color:var(--muted);flex:1;text-align:right;letter-spacing:.01em}
+  .mlink{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 16px;font-size:11.5px;color:var(--muted)}
+  .mlink .md{color:#d7deea}.mlink .mu{color:var(--faint)}
+  .mlink .arrow{font-family:var(--mono);color:var(--faint)}
+  .mbar{flex:none;width:74px;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+  .mbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--l4),var(--l5));border-radius:4px}
+  .mdens{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--l5)}
+  .callout{margin-top:14px;border:1px solid var(--r2);border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--r2) 9%,transparent),transparent);padding:13px 15px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:.15s;text-decoration:none}
+  .callout:hover{background:color-mix(in srgb,var(--r2) 15%,transparent)}
+  .callout .ci{font-family:var(--mono);font-weight:700;color:#0a0c11;background:var(--r2);border-radius:7px;padding:4px 8px;font-size:11px;flex:none}
+  .callout .ct{font-size:12.5px;color:var(--muted)}.callout .ct b{color:var(--ink)}
+  .map-orbits{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-hi)}
+  .map-orbits .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:9px}
+  .orow{display:flex;flex-wrap:wrap;gap:8px}
+  .opill{font-size:12px;border:1px solid var(--line-hi);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--muted);background:rgba(139,149,167,.06);transition:.15s}
+  .opill:hover{border-color:var(--orbit);color:var(--ink)}
+  .opill b{color:var(--ink);font-weight:600}
+
+  .band{padding:38px 0 6px}
+  .band-title{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .band-title .idx{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:500}
+  .band-sub{color:var(--muted);font-size:14px;margin-top:6px;max-width:74ch}
+  .robo-band .band-title{color:var(--r2)}
+
+  .stack{display:flex;flex-direction:column;margin-top:10px}
+  .layer{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;transition:.2s}
+  .layer:hover{border-color:var(--line-hi)}
+  .layer::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);box-shadow:0 0 22px -2px var(--ac)}
+  .layer-head{display:flex;align-items:flex-start;gap:15px;padding:18px 20px 6px 24px;cursor:pointer}
+  .layer-code{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--ac);border:1px solid var(--ac);border-radius:8px;padding:5px 9px;flex:none;margin-top:2px;background:color-mix(in srgb,var(--ac) 10%,transparent)}
+  .layer-meta{flex:1;min-width:0}
+  .layer-name{font-family:var(--serif);font-weight:600;font-size:clamp(17px,2.3vw,21px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hot-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#0a0c11;background:var(--ac);padding:3px 8px;border-radius:6px}
+  .layer-tag{color:var(--muted);font-size:13.5px;margin-top:5px}
+  .t-easy{display:none;color:#cdd6e4}
+  body.easy .t-easy{display:inline}
+  body.easy .t-exp{display:none}
+  .layer-more{font-family:var(--mono);font-size:11px;color:var(--faint);flex:none;align-self:center;white-space:nowrap;opacity:.7}
+  .layer-head:hover .layer-more{opacity:1;color:var(--ac)}
+
+  .firms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:8px 20px 4px 24px}
+  .firm{text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--bg2);padding:12px 13px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:5px;color:inherit;font:inherit}
+  .firm:hover{background:var(--card-hi);border-color:var(--ac);transform:translateY(-2px)}
+  .firm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .firm-name{font-family:var(--serif);font-weight:600;font-size:14.5px;letter-spacing:-.01em;min-width:0;flex:1}
+  .firm-reg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--faint);border:1px solid var(--line-hi);border-radius:5px;padding:2px 5px;flex:none}
+  .firm-side{display:flex;align-items:center;gap:6px;flex:none}
+  .stockbtn{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--l2);border:1px solid color-mix(in srgb,var(--l2) 45%,transparent);background:color-mix(in srgb,var(--l2) 13%,transparent);border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .stockbtn:hover{background:var(--l2);color:#08111f;border-color:var(--l2)}
+  .stocklink{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-family:var(--body);font-size:13.5px;font-weight:600;color:#08111f;background:var(--l2);border-radius:11px;padding:12px 14px;margin-bottom:18px;line-height:1.3;text-align:center;transition:.15s}
+  .stocklink:hover{filter:brightness(1.08)}
+  .firm-role{font-family:var(--mono);font-size:11px;color:var(--ac);letter-spacing:.02em}
+  .firm-desc{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .firm-fwd{font-family:var(--mono);font-size:10.5px;color:#c9d3e2;background:color-mix(in srgb,var(--ac) 9%,transparent);border-left:2px solid var(--ac);padding:4px 7px;border-radius:0 6px 6px 0;margin-top:2px;line-height:1.4}
+  body.easy .firm-fwd{display:none}
+
+  .subs-wrap{padding:6px 20px 18px 24px}
+  body.easy .subs-wrap{display:none}
+  .subs-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:8px 0 8px}
+  .subs{display:flex;flex-wrap:wrap;gap:7px}
+  .sub{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted);background:rgba(255,255,255,.02);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .sub:hover{border-color:var(--ac);color:var(--ink)}
+  .sub .sr{font-family:var(--mono);font-size:9px;color:var(--faint)}
+
+  .conn{display:flex;align-items:center;gap:12px;padding:10px 24px;margin:2px 0}
+  .conn .cline{flex:none;width:26px;text-align:center;font-family:var(--mono);color:var(--faint);font-size:15px;line-height:1}
+  .conn .cbody{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;font-size:11.5px;color:var(--muted)}
+  .conn .cd{color:#d0d8e6}.conn .cu{color:var(--faint)}
+  .conn .cbar{flex:none;width:64px;height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+  .conn .cbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--l4),var(--l5));border-radius:4px}
+  .conn .cdens{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--l5)}
+
+  .orbit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;margin-top:8px}
+  .orbit{border:1px dashed var(--line-hi);border-radius:16px;background:linear-gradient(180deg,rgba(139,149,167,.05),transparent);padding:18px 18px 8px;cursor:pointer;transition:.2s}
+  .orbit:hover{border-color:var(--orbit);border-style:solid;background:var(--card)}
+  .orbit-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .orbit-ico{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--bg);background:var(--orbit);border-radius:7px;padding:4px 7px}
+  .orbit-name{font-family:var(--serif);font-weight:600;font-size:16px}
+  .orbit-tag{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .orbit .firms{padding:0 0 8px;grid-template-columns:1fr}
+  .orbit .firm{background:rgba(255,255,255,.02)}
+  .orbit .firm-role{color:var(--orbit)}
+
+  .overlay{position:fixed;inset:0;background:rgba(4,6,10,.66);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+  .overlay.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(470px,93vw);background:var(--bg2);border-left:1px solid var(--line-hi);z-index:50;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-30px 0 60px rgba(0,0,0,.5)}
+  .drawer.on{transform:translateX(0)}
+  .drawer-top{padding:26px 26px 18px;border-bottom:1px solid var(--line);position:relative}
+  .drawer-accent{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--dac,var(--l3))}
+  .drawer-kick{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dac,var(--muted));margin-bottom:8px}
+  .drawer-title{font-family:var(--serif);font-weight:700;font-size:25px;letter-spacing:-.02em;line-height:1.12}
+  .drawer-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .dtag{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--muted);border:1px solid var(--line-hi);border-radius:6px;padding:3px 8px}
+  .drawer-body{padding:22px 26px 44px;overflow-y:auto;flex:1}
+  .drawer-body h4{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin:20px 0 9px}
+  .drawer-body h4:first-child{margin-top:0}
+  .drawer-body p{font-size:14.5px;color:var(--ink);line-height:1.62;margin-bottom:10px}
+  .fwd-box{border:1px solid var(--line);border-left:3px solid var(--dac,var(--l3));border-radius:0 10px 10px 0;background:var(--card);padding:12px 14px;font-size:13.5px;line-height:1.6}
+  .fwd-box .cav{display:block;margin-top:8px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+  .prod{display:flex;flex-wrap:wrap;gap:7px}
+  .prod span{font-size:12.5px;color:var(--ink);background:var(--card-hi);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .gloss dt{font-family:var(--serif);font-weight:600;font-size:15px;color:var(--ink);margin-top:16px}
+  .gloss dt:first-child{margin-top:0}
+  .gloss dd{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:3px}
+  .close{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-hi);background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;transition:.15s}
+  .close:hover{color:var(--ink);border-color:var(--ink)}
+
+  footer{padding:46px 0 70px;color:var(--faint);font-size:12.5px;line-height:1.7}
+  footer .mono{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted)}
+  footer b{color:var(--muted)}
+  :focus-visible{outline:2px solid var(--l2);outline-offset:2px;border-radius:6px}
+
+  body.no-scroll{overflow:hidden}
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    header{padding:38px 0 4px}
+    .eyebrow{font-size:11px;margin-bottom:12px;letter-spacing:.1em}
+    h1{font-size:clamp(27px,8.4vw,40px);margin-bottom:14px;max-width:100%}
+    .thesis{font-size:14.5px}
+    .toolbar{gap:8px;margin-top:20px}
+    .seg{width:100%}
+    .seg button{flex:1;padding:11px 12px;font-size:14px}
+    .tool-btn{padding:11px 16px;font-size:14px}
+    .toolbar .hint{order:3;width:100%;margin-top:2px}
+    .intro{gap:12px;margin-top:20px}
+    .panel{padding:16px 15px}
+    .panel h2{font-size:15px}
+    .lead{font-size:14px}
+    .analogy{grid-template-columns:1fr;gap:8px}
+    .an{font-size:13px;padding:11px}
+    .tl{min-width:118px;padding:0 12px}
+    .map{padding:16px 14px 18px}
+    .map-h .t{font-size:15.5px}
+    .map-cap{font-size:12px}
+    .mrow{gap:9px;padding:13px 12px}
+    .mrow .mcode{width:22px}
+    .mrow .mname{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.3;font-size:13px}
+    .mmetric{display:none}
+    .mlink{font-size:11px;padding:6px 10px;gap:6px 10px}
+    .callout{align-items:flex-start;padding:13px}
+    .callout .ct{font-size:12px}
+    .map-orbits .lbl{font-size:10px}
+    .opill{padding:9px 13px;font-size:12.5px}
+    .band{padding:30px 0 4px}
+    .band-title{font-size:19px}
+    .band-sub{font-size:13px}
+    .layer-head{padding:16px 14px 6px 18px;gap:11px}
+    .layer-code{padding:5px 8px}
+    .layer-name{font-size:17px}
+    .layer-tag{font-size:13px;line-height:1.5}
+    .firms{padding:6px 14px 4px 18px;grid-template-columns:1fr;gap:9px}
+    .firm{padding:14px}
+    .firm-name{font-size:15px}
+    .firm-desc{font-size:13px}
+    .subs-wrap{padding:4px 14px 16px 18px}
+    .sub{padding:9px 12px;font-size:12.5px}
+    .conn{padding:8px 16px;gap:9px}
+    .conn .cline{width:20px}
+    .conn .cbody{font-size:11px;gap:5px 10px}
+    .layer-more{display:none}
+    .orbit-grid{grid-template-columns:1fr;gap:12px}
+    .orbit{padding:16px 15px 8px}
+    /* drawer → 하단 바텀시트 */
+    .drawer{width:100%;height:88vh;top:auto;bottom:0;border-left:0;border-top:1px solid var(--line-hi);border-radius:22px 22px 0 0;transform:translateY(100%);box-shadow:0 -24px 60px rgba(0,0,0,.55)}
+    .drawer.on{transform:translateY(0)}
+    .drawer-accent{display:none}
+    .drawer-top{padding:28px 20px 16px}
+    .drawer-top::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:42px;height:4px;border-radius:3px;background:var(--line-hi)}
+    .drawer-title{font-size:22px}
+    .drawer-kick{font-size:10.5px}
+    .drawer-body{padding:20px 20px 60px}
+    .drawer-body p{font-size:14px}
+    .close{top:16px;right:16px;width:36px;height:36px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body class="easy">
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="dot"></span> AI FUTURE MAP · 2026 · 초심자부터 전문가까지</div>
+    <h1>프롬프트 한 줄 아래, 온 세계가 움직인다</h1>
+    <p class="thesis">챗봇에 질문 한 줄을 던지면, 그 아래에서 <b>모델 → 클라우드 → 반도체 → 전력 → 원자재</b>로 이어지는 거대한 산업이 동시에 움직여요. 그리고 이제 그 AI가 <b>로봇의 몸</b>을 얻어 현실로 나옵니다. 이 페이지는 그 전체를 <b>한 장의 지도</b>로 펼친 거예요. 아무것도 몰라도 괜찮아요 — 위에서부터 천천히 내려가 보세요.</p>
+
+    <div class="toolbar">
+      <div class="seg" id="modeSeg" role="group" aria-label="설명 난이도">
+        <button data-mode="easy" aria-pressed="true">쉽게 보기</button>
+        <button data-mode="expert" aria-pressed="false">전문가 모드</button>
+      </div>
+      <button class="tool-btn" id="glossBtn">📖 용어 사전</button>
+      <span class="hint" id="modeHint">‘전문가 모드’로 바꾸면 소부장·협력사와 실적·시장 전망까지 펼쳐집니다.</span>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="panel">
+      <h2>먼저, 딱 3문장 <span class="tick">START HERE</span></h2>
+      <p class="lead"><b>2022년 ChatGPT 이후</b>, 세계는 'AI를 만들고 돌리는 데 필요한 모든 것'에 인류 역사상 최대 규모로 투자하고 있어요. 이 지도는 그 산업을, 우리가 매일 쓰는 <b>챗봇(맨 위)</b>부터 그걸 떠받치는 <b>칩·전기·원자재(맨 아래)</b>까지, 그리고 AI가 몸을 얻는 <b>로봇 산업</b>까지 한눈에 담았어요. 위로 갈수록 익숙한 것, 아래로 갈수록 눈에 안 보이지만 더 근본적인 것들이 나옵니다.</p>
+    </div>
+
+    <div class="panel">
+      <h2>비유로 이해하기 <span class="tick">AI = 거대한 전자 두뇌를 짓고 돌리는 일</span></h2>
+      <div class="analogy">
+        <div class="an" style="--c:var(--l1)"><i></i><span><b>앱·서비스</b> = 두뇌가 하는 일 (대화·코딩·검색)</span></div>
+        <div class="an" style="--c:var(--l2)"><i></i><span><b>모델</b> = 두뇌 그 자체 (데이터로 훈련한 지능)</span></div>
+        <div class="an" style="--c:var(--l3)"><i></i><span><b>클라우드</b> = 두뇌가 사는 거대한 건물</span></div>
+        <div class="an" style="--c:var(--l4)"><i></i><span><b>시스템</b> = 두뇌의 몸과 혈관 (조립·연결·냉각)</span></div>
+        <div class="an" style="--c:var(--l5)"><i></i><span><b>반도체</b> = 뇌세포(계산) + 기억(메모리)</span></div>
+        <div class="an" style="--c:var(--l6)"><i></i><span><b>제조·장비</b> = 뇌세포를 만드는 초정밀 공장</span></div>
+        <div class="an" style="--c:var(--l7)"><i></i><span><b>전력</b> = 두뇌가 먹는 음식 (전기)</span></div>
+        <div class="an" style="--c:var(--l8)"><i></i><span><b>원자재</b> = 음식과 세포의 재료</span></div>
+        <div class="an" style="--c:var(--r2)"><i></i><span><b>로봇(피지컬 AI)</b> = 두뇌가 얻은 실제 몸</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>어떻게 여기까지 왔나 <span class="tick">TIMELINE</span></h2>
+      <div class="timeline">
+        <div class="tl"><div class="yr">2012</div><div class="ev">딥러닝이 이미지 인식을 압도 — AI 붐의 방아쇠</div></div>
+        <div class="tl"><div class="yr">2017</div><div class="ev">'트랜스포머' 등장 — 오늘날 모든 대형 모델의 설계도</div></div>
+        <div class="tl"><div class="yr">2022</div><div class="ev">ChatGPT 공개 — AI의 대중화, 골드러시 시작</div></div>
+        <div class="tl"><div class="yr">2024</div><div class="ev">추론형 모델 · NVIDIA Blackwell — 성능·수요 폭증</div></div>
+        <div class="tl"><div class="yr">2026</div><div class="ev">Vera Rubin · 전력난 · 휴머노이드가 공장으로</div></div>
+      </div>
+    </div>
+
+    <div class="map">
+      <div class="map-h"><span class="t">한눈에 보는 흐름판</span><span class="k">MONEY ↓ · SUPPLY ↑</span></div>
+      <div class="map-cap"><b>읽는 법</b> — 위로 갈수록 추상적 지성(앱·모델), 아래로 갈수록 물리적 실체(반도체·전력·원자재). 계층 사이 <b>↓ 자금·수요</b>와 <b>↑ 공급</b>이 오가고, 자금은 <b>반도체 계층</b>에서 가장 두껍게 응축됩니다. (막대=거래 규모, 점 ●=관계 결속도)</div>
+      <div id="mapFlow"></div>
+      <a class="callout" href="#robotics">
+        <span class="ci">◆ 피지컬 AI</span>
+        <span class="ct"><b>로보틱스 — AI가 몸을 얻다.</b> 이 스택 전체(모델·칩·전력·원자재)를 소비하는 새 수요 축이자, 자체 밸류체인을 가진 산업. 눌러서 전용 섹션으로 →</span>
+      </a>
+      <div class="map-orbits">
+        <div class="lbl">⟂ 이 스택을 가로지르는 인접 섹터 — 눌러보세요</div>
+        <div class="orow" id="mapOrbits"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band-title"><span class="idx">▼ 상세</span> 계층별 드릴다운</div>
+    <div class="band-sub">각 계층의 대표 기업 + (전문가 모드에선) 그 밑을 받치는 소부장·협력 기업과 실적 전망까지. 계층 사이 띠가 수요-공급 관계입니다.</div>
+  </section>
+  <div class="stack" id="stack"></div>
+
+  <section class="band robo-band" id="robotics">
+    <div class="band-title" style="color:var(--r2)"><span class="idx" style="color:var(--r2)">◆ PHYSICAL AI</span> 피지컬 AI · 로보틱스 밸류체인</div>
+    <div class="band-sub">화면 속 AI가 <b style="color:#cdd6e4">로봇의 몸</b>을 얻는 독립 산업. 위 스택의 <b style="color:#cdd6e4">모델(L2)·칩(L5)·전력(L7)·자석(L8)</b>을 그대로 소비하면서, 두뇌 → 완성체 → 구동계 → 센서·배터리 → 소재로 이어지는 자체 공급망을 가집니다. 특히 <b style="color:#cdd6e4">한국은 완성체보다 부품에서 강한 축</b>이에요.</div>
+  </section>
+  <div class="stack" id="roboStack"></div>
+
+  <section class="band">
+    <div class="band-title"><span class="idx">⟂ CROSS-CUTTING</span> 스택을 가로지르는 프런티어</div>
+    <div class="band-sub">선형 스택엔 안 들어가지만 AI 붐과 강하게 얽혀 서로를 끌어당기는 섹터들 — 데이터·국방·우주·크립토·금융·거버넌스.</div>
+  </section>
+  <div class="orbit-grid" id="orbits"></div>
+
+  <footer>
+    <p class="mono">NOTES · 이 자료의 성격</p>
+    <p>· 위 스택의 색 스펙트럼(청록→호박)은 "추상적 지성 → 물리적 에너지"의 온도. <b>반도체</b>가 현 최대 격전지. 로보틱스는 녹색 계열로 별도 표기(독립 밸류체인).<br>
+    · <b>실적·시장 전망</b>은 2026년 중반 기준 공시·증권가·시장조사(TrendForce·IDTechEx·McKinsey 등) 자료를 반영한 <b>추정치</b>로 변동성이 큽니다(예: NVIDIA는 회계연도 FY 기준, FY27≈2026년). 투자 판단이 아닌 <b>학습·구조 이해용 지도</b>입니다.<br>
+    · 휴머노이드는 '데모 → 실배치' 초기 국면으로, 대부분 제한된 특정 작업에 투입됩니다. 일부 기업(NVIDIA·Tesla·Broadcom 등)은 여러 계층에 걸쳐 대표 위치에 배치했습니다.</p>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="drawer-top">
+    <div class="drawer-accent" id="dAccent"></div>
+    <button class="close" id="closeBtn" aria-label="닫기">×</button>
+    <div class="drawer-kick" id="dKick"></div>
+    <div class="drawer-title" id="dTitle"></div>
+    <div class="drawer-tags" id="dTags"></div>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+</aside>
+
+<script>
+const REG={US:"미국",KR:"한국",TW:"대만",NL:"네덜란드",JP:"일본",CN:"중국",EU:"유럽","US/UK":"미·영","US/KR":"미·한","JP/TW":"일·대만","NO":"노르웨이","CA":"캐나다","글로벌":"글로벌"};
+/* 상장사만: 기업명 → 네이버 증권 검색어. 비상장·그룹표기 항목은 의도적으로 제외(링크 없음). */
+const STOCK={
+ "Microsoft":"마이크로소프트","Microsoft Azure":"마이크로소프트","Amazon AWS":"아마존","Amazon (Kuiper)":"아마존",
+ "Google DeepMind":"알파벳","Google Cloud":"알파벳","Meta AI":"메타","Oracle Cloud (OCI)":"오라클","CoreWeave":"코어위브",
+ "Broadcom":"브로드컴","Arista Networks":"아리스타네트웍스","Vertiv":"버티브","Supermicro":"슈퍼마이크로","Corning":"코닝","Amphenol":"앰페놀","이수페타시스":"이수페타시스",
+ "NVIDIA":"엔비디아","AMD":"AMD","SK hynix":"SK하이닉스","Samsung":"삼성전자","Micron":"마이크론","Intel":"인텔","Qualcomm":"퀄컴",
+ "TSMC":"TSMC","ASML":"ASML","한미반도체":"한미반도체","HPSP":"HPSP","주성엔지니어링":"주성엔지니어링","원익IPS":"원익IPS","Entegris":"Entegris",
+ "Constellation Energy":"컨스텔레이션에너지","Tesla Energy (Megapack)":"테슬라","Fluence":"Fluence Energy","CATL":"CATL","BYD":"비야디","Bloom Energy":"Bloom Energy","Quanta Services":"Quanta Services",
+ "Tesla AI (FSD · Cortex)":"테슬라","Tesla (Optimus)":"테슬라","Rainbow Robotics":"레인보우로보틱스",
+ "Harmonic Drive":"Harmonic Drive","Nabtesco":"Nabtesco","Hyundai Mobis":"현대모비스","SPG":"에스피지","Nidec":"니덱","Schaeffler":"Schaeffler","Allegro":"Allegro MicroSystems",
+ "LG Innotek":"LG이노텍","삼성SDI":"삼성SDI","LG에너지솔루션":"LG에너지솔루션","LG (Axium)":"LG전자","LG (CLOiD)":"LG전자",
+ "Palantir":"팔란티어","XPeng (IRON)":"샤오펑","UBTech":"유비테크"
+};
+function stockHref(name){const q=STOCK[name];return q?('https://search.naver.com/search.naver?query='+encodeURIComponent(q+' 주가')):null;}
+const dots=n=>"●".repeat(n)+"○".repeat(5-n);
+
+const GLOSSARY=[
+ ["GPU","원래 그래픽용 칩인데, 대량 병렬 계산에 강해 AI 연산의 주력이 됐어요."],
+ ["HBM (고대역폭 메모리)","GPU 옆에 쌓아 붙이는 초고속 메모리. AI 성능의 실질적 상한을 정합니다."],
+ ["훈련 vs 추론","훈련 = 모델을 똑똑하게 만드는 과정, 추론 = 완성된 모델을 실제로 사용하는 것."],
+ ["파운드리","남의 설계를 받아 칩을 대신 만들어 주는 공장. 예: TSMC."],
+ ["팹리스","공장 없이 칩 '설계'만 하는 회사. 예: NVIDIA."],
+ ["EUV","극자외선 노광. 초미세 회로를 새기는 장비로, 세계에서 ASML만 만듭니다."],
+ ["CoWoS","여러 칩을 한 패키지로 붙이는 첨단 패키징 기술. 현재 AI칩 공급의 최대 병목."],
+ ["하이퍼스케일러","초대형 클라우드 사업자. MS·아마존·구글이 대표적이에요."],
+ ["소부장","소재·부품·장비. 반도체를 만드는 데 필요한 뒷단 공급망 산업."],
+ ["CUDA","NVIDIA의 소프트웨어 생태계. 개발자들을 묶어두는 핵심 '해자(moat)'."],
+ ["PPA","장기 전력구매계약. 데이터센터가 전기를 미리 확보하는 방법."],
+ ["SMR","소형모듈원전. 작게 만들어 빨리 배치하는 차세대 원자로."],
+ ["ESS","대형 배터리 저장장치. 전력망 연결 대기·정전을 메우는 버퍼 역할."],
+ ["토큰","AI가 글을 처리하는 최소 단위. 대략 단어의 조각이라고 보면 돼요."],
+ ["커스텀칩 (XPU/TPU)","빅테크가 자체 설계한 AI 전용 칩. 예: 구글 TPU, 아마존 Trainium."],
+ ["피지컬 AI","화면 속 AI가 로봇·자동차 같은 '몸'을 얻어 현실에서 움직이는 것."],
+ ["VLA 모델","Vision-Language-Action. 보고(시각)·이해하고(언어)·움직이는(행동) 로봇 두뇌 모델."],
+ ["액추에이터","로봇의 '근육과 관절'. 모터+감속기+드라이버로 힘을 내며, 로봇 원가의 절반을 차지."],
+ ["감속기 (reducer)","모터의 빠른 회전을 느리고 강한 힘으로 바꾸는 정밀 기어. 하모닉·RV·유성 방식."],
+ ["희토류 자석 (NdFeB)","강한 모터를 만드는 네오디뮴 자석. 중국이 가공의 ~90%를 장악."]
+];
+
+const LAYERS=[
+{code:"L1",ac:"--l1",key:"apps",name:"AI 서비스 · 애플리케이션",
+ tag:"모델을 사람이 쓰는 제품으로 — 챗봇·코딩·검색·기업 코파일럿·버티컬 앱",
+ easy:"우리가 실제로 만나는 AI. 챗봇, 자동 코딩, AI 검색처럼 '써먹는' 부분이에요.",
+ overview:"스택의 표면. 원천 모델을 사람과 기업이 실제로 쓰는 인터페이스로 바꾼다. 배포 채널(OS·오피스·검색)을 쥔 쪽과, 특정 직무에 깊게 파고든 버티컬 앱이 공존한다.",
+ metric:"수요 진원지 · API 소비",
+ link:{down:"앱이 모델 API 사용료 지불",up:"지능(추론) 제공",density:4,scale:3},
+ firms:[
+   {n:"Microsoft",r:"US",role:"생산성 배포",d:"Copilot을 오피스·GitHub에 내장한 최대 유통 채널.",p:["M365 Copilot","GitHub Copilot"],x:"OpenAI 최대 파트너. 앱·클라우드 계층에 동시에 걸침.",fwd:"클라우드+Copilot로 AI 매출 빠르게 확대. 청정전력 40GW 계약 등 인프라 선투자."},
+   {n:"Perplexity",r:"US",role:"AI 검색",d:"출처 기반 답변형 검색. '파란 링크 목록'을 대체하려는 시도.",p:["Answer Engine","Comet 브라우저"],x:"구글 검색 광고 모델에 대한 정면 도전."},
+   {n:"Cursor / Anysphere",r:"US",role:"AI 코딩",d:"AI 네이티브 코드 에디터. 개발 생산성 최전선.",p:["Cursor IDE","Agent 모드"],x:"코딩은 프런티어 모델의 최대 수요처 중 하나."},
+   {n:"Harvey",r:"US",role:"법률 AI",d:"로펌·법무 특화 어시스턴트. 규제 산업 버티컬의 상징.",p:["법률 리서치","계약 검토"],x:"'수평 챗봇 vs 버티컬 특화' 논쟁을 대표."},
+   {n:"Glean",r:"US",role:"기업 검색·에이전트",d:"사내 문서·툴 통합 검색과 업무 에이전트.",p:["Enterprise Search","Work AI"],x:"기업 데이터를 모델과 잇는 '연결 계층' 수요."},
+   {n:"ServiceNow / Salesforce",r:"US",role:"엔터프라이즈 에이전트",d:"업무자동화·CRM에 AI 에이전트 기본 탑재.",p:["Now Assist","Agentforce"],x:"기존 워크플로우 위에 에이전트를 얹어 록인 강화."}
+ ],
+ subs:[
+   {n:"Sierra",r:"US",role:"고객응대 에이전트",d:"기업 고객 상담을 자동화하는 대화형 에이전트."},
+   {n:"Abridge",r:"US",role:"의료 문서화",d:"진료 대화를 자동 기록·요약하는 의료 특화 AI."},
+   {n:"OpenEvidence",r:"US",role:"임상 의사결정",d:"의료진용 근거 기반 임상 어시스턴트."},
+   {n:"Replit",r:"US",role:"AI 앱빌더",d:"자연어로 앱을 만드는 개발 플랫폼."},
+   {n:"Notion / Figma",r:"US",role:"생산성 SaaS",d:"협업·디자인 툴에 AI 기능을 내장."}
+ ]},
+
+{code:"L2",ac:"--l2",key:"models",name:"파운데이션 모델 · AI 랩",
+ tag:"프런티어 모델을 훈련하는 두뇌 — 폐쇄형 랩과 오픈웨이트 진영",
+ easy:"AI의 '뇌' 그 자체. 어마어마한 데이터로 훈련시켜 똑똑하게 만드는 회사들이에요.",
+ overview:"생태계의 두뇌. 수십억~수조 파라미터 모델을 훈련한다. 막대한 컴퓨트·데이터·인재가 들어가며, 이들이 GPU·클라우드 수요의 '진앙'이다.",
+ metric:"컴퓨트 최대 수요처",
+ link:{down:"랩이 클라우드에 컴퓨트 비용 지불(최대 지출)",up:"훈련·서빙 인프라 제공",density:5,scale:4},
+ firms:[
+   {n:"OpenAI",r:"US",role:"프런티어 랩",d:"GPT·o 시리즈와 ChatGPT로 생성형 AI 대중화 촉발. Stargate로 인프라까지 확장.",p:["GPT / o-series","ChatGPT","Sora"],x:"$500B Stargate 주도 — 전력·데이터센터 수요의 축.",fwd:"MS·오라클·소프트뱅크와 초대형 인프라 계약. 2029년까지 미국 내 초대형 DC 20곳 구상."},
+   {n:"Anthropic",r:"US",role:"프런티어 랩",d:"안전성 중심 프런티어 랩. Claude·Claude Code 운영.",p:["Claude","Claude Code","API"],x:"차세대 훈련에 NVIDIA Rubin 등 대규모 컴퓨트 확보.",fwd:"AWS·구글 대규모 투자·컴퓨트 파트너십. 기업용 매출 급성장 국면."},
+   {n:"Google DeepMind",r:"US/UK",role:"프런티어 랩",d:"Gemini를 검색·워크스페이스·안드로이드에 통합. 자체 TPU 보유.",p:["Gemini","TPU","AlphaFold"],x:"모델·클라우드·자체칩 모두 보유 — 수직통합 극단."},
+   {n:"Meta AI",r:"US",role:"오픈웨이트",d:"Llama 계열로 오픈소스 진영 중심. 자체 초대형 인프라.",p:["Llama","MTIA 칩"],x:"오픈웨이트 전략. 원전 6.6GW 등 전력 투자 최대급.",fwd:"연간 설비투자 수백억 달러 규모로 자체 데이터센터 확장."},
+   {n:"xAI",r:"US",role:"프런티어 랩",d:"Grok을 X에 통합. Colossus 등 초대형 GPU 클러스터 급조.",p:["Grok","Colossus"],x:"'속도전'으로 GPU·전력을 단기간에 흡수."},
+   {n:"Mistral AI",r:"EU",role:"유럽 대표",d:"경량·오픈 모델로 유럽 주권 AI의 간판.",p:["Mistral/Mixtral","Le Chat"],x:"미·중 양강 속 유럽 독자 진영."},
+   {n:"DeepSeek",r:"CN",role:"효율 모델",d:"저비용·고효율 오픈 모델로 파장을 일으킨 중국 랩.",p:["V/R 시리즈"],x:"'컴퓨트를 덜 쓰는' 비용 구조 논쟁 촉발."}
+ ],
+ subs:[
+   {n:"Cohere",r:"US",role:"기업용 LLM",d:"기업 검색·RAG에 특화한 모델 제공사."},
+   {n:"Alibaba Qwen",r:"CN",role:"오픈 모델",d:"강력한 오픈웨이트로 중국·글로벌에서 확산."},
+   {n:"네이버 HyperCLOVA X",r:"KR",role:"소버린 AI",d:"한국어·데이터 주권 특화 국산 파운데이션 모델."},
+   {n:"Thinking Machines / SSI",r:"US",role:"신흥 랩",d:"거액을 조달한 차세대 프런티어 도전자들."}
+ ]},
+
+{code:"L3",ac:"--l3",key:"cloud",name:"클라우드 · 하이퍼스케일 컴퓨트",
+ tag:"모델을 훈련·서빙하는 대규모 인프라 — 하이퍼스케일러와 GPU 네오클라우드",
+ easy:"그 뇌가 사는 거대한 건물. 수만 대의 컴퓨터를 빌려주는 '데이터센터' 사업자들이에요.",
+ overview:"모델이 실제 훈련·서빙되는 곳. 수만~수십만 GPU를 묶어 운영한다. 자본이 가장 크게 투입되며, 자체 칩까지 만드는 하이퍼스케일러와 GPU 임대 특화 '네오클라우드'로 갈린다.",
+ metric:"CAPEX 슈퍼사이클의 심장",
+ link:{down:"클라우드가 서버·네트워크·냉각 장비 구매",up:"랙·클러스터 하드웨어 공급",density:5,scale:4},
+ firms:[
+   {n:"Microsoft Azure",r:"US",role:"하이퍼스케일러",d:"OpenAI 전용 슈퍼컴퓨팅과 Fairwater DC. Vera Rubin 조기 배치.",p:["Azure AI","Fairwater","Maia 칩"],x:"OpenAI 주력 인프라. 전력 확보 최공격적.",fwd:"연간 설비투자 대폭 확대. 청정전력 40GW 계약."},
+   {n:"Amazon AWS",r:"US",role:"하이퍼스케일러",d:"세계 최대 클라우드. 자체 실리콘으로 NVIDIA 의존 완화. 100만+ GPU 배치.",p:["Trainium/Inferentia","Bedrock"],x:"Anthropic에 대규모 투자. Susquehanna 원전 캠퍼스.",fwd:"AI 인프라에 사상 최대 CAPEX. NVIDIA와 100만 GPU 배치 확대."},
+   {n:"Google Cloud",r:"US",role:"하이퍼스케일러",d:"자체 TPU로 수직계열화. Gemini와 외부 워크로드 서빙.",p:["TPU v-series","Vertex AI"],x:"TPU는 NVIDIA GPU의 유력 대체 축."},
+   {n:"Oracle Cloud (OCI)",r:"US",role:"AI 캐파",d:"초대형 GPU 클러스터로 캐파 공급의 다크호스. Stargate 핵심.",p:["OCI Supercluster"],x:"AI 전용 캐파 계약으로 급부상.",fwd:"RPO(수주잔고) 급증 — 초대형 AI 계약이 미래 매출 견인."},
+   {n:"CoreWeave",r:"US",role:"네오클라우드",d:"GPU 전용 클라우드. NVIDIA 밀착, Rubin 초기 도입. 크립토 채굴에서 전환.",p:["GPU Cloud"],x:"크립토→AI 전환의 상징. 클라우드·크립토에 걸침.",fwd:"대형 계약 기반 매출 급성장하나 부채·집중도 리스크 병존."},
+   {n:"Nebius / Lambda / Crusoe",r:"US",role:"네오클라우드",d:"GPU 임대·AI 전용 인프라 신흥 강자들.",p:["GPU 클러스터 임대"],x:"하이퍼스케일러가 못 채우는 수요를 흡수."}
+ ],
+ subs:[
+   {n:"Groq",r:"US",role:"추론 클라우드",d:"자체 LPU로 초저지연 추론 서빙."},
+   {n:"Together AI / Fireworks",r:"US",role:"추론 서빙",d:"오픈 모델을 저비용으로 서빙하는 인프라."},
+   {n:"네이버클라우드",r:"KR",role:"국내 클라우드",d:"국산 AI·소버린 클라우드 인프라."}
+ ]},
+
+{code:"L4",ac:"--l4",key:"systems",name:"데이터센터 시스템 (서버·네트워크·냉각)",
+ tag:"칩을 랙·클러스터로 조립·연결·냉각·급전 — 데이터센터의 골격",
+ easy:"컴퓨터를 실제로 조립하고, 초고속으로 연결하고, 뜨거운 열을 식히는 부분. 뇌의 '몸과 혈관'이죠.",
+ overview:"칩을 실제 컴퓨터로 만드는 계층. 수만 GPU를 랙에 담아 초고속 연결(네트워킹)하고, 열을 식히고(냉각), 전력을 배분한다. GPU가 빨라도 이 계층이 못 받치면 성능이 안 나와, 네트워킹·냉각이 새 병목이 됐다.",
+ metric:"네트워킹·냉각 = 새 병목",
+ link:{down:"시스템이 GPU·HBM 대량 구매 — 자금 최대 집결",up:"연산·메모리 칩 공급",density:5,scale:5},
+ firms:[
+   {n:"Broadcom",r:"US",role:"커스텀 실리콘·네트워킹",d:"하이퍼스케일러 맞춤형 AI칩(XPU) 공동설계 + DC 이더넷 스위치칩. NVIDIA 대안 축.",p:["Tomahawk/Jericho","커스텀 XPU"],x:"구글 TPU·메타 등 커스텀칩의 조력자. 반도체·시스템에 걸침.",fwd:"AI 매출(커스텀칩+네트워킹) 초고속 성장 — 빅테크 물량 확대가 동력."},
+   {n:"Arista Networks",r:"US",role:"AI 네트워킹",d:"초저지연 DC 이더넷 스위칭. GPU 클러스터 백본.",p:["7000/7800","EOS"],x:"InfiniBand vs 이더넷 경쟁의 이더넷 선봉.",fwd:"하이퍼스케일러 AI 백엔드망 수주로 매출 성장 지속 전망."},
+   {n:"Marvell / Astera Labs",r:"US",role:"연결·인터커넥트",d:"커스텀 실리콘·광연결·PCIe/CXL 칩으로 랙 내부 데이터 이동.",p:["광 DSP","PCIe/CXL 리타이머"],x:"'메모리 벽'·데이터 이동 병목을 푸는 핵심 부품."},
+   {n:"Vertiv",r:"US",role:"전력·냉각",d:"DC 전력분배·액체/액침 냉각. 고밀도 랙(140kW+) 필수.",p:["Liquid Cooling","PDU"],x:"Blackwell/Rubin 고밀도 랙은 공랭 불가 → 냉각이 곧 배치 속도.",fwd:"AI DC 붐 직접 수혜 — 수주잔고 급증, 매출 두 자릿수 성장 전망."},
+   {n:"Supermicro",r:"US",role:"AI 서버",d:"GPU 서버·랙을 빠르게 통합·조립.",p:["GPU 서버","랙스케일"],x:"NVIDIA 신칩을 가장 빨리 시스템화."},
+   {n:"Dell / HPE / Foxconn",r:"US",role:"서버 OEM/ODM",d:"GPU 서버를 대량 제조·공급. 대만 ODM이 실물 제조를 상당 담당.",p:["PowerEdge","VR NVL 시스템"],x:"Foxconn·Quanta 등 대만 ODM이 세계 AI 서버의 뼈대."}
+ ],
+ subs:[
+   {n:"Coherent / Lumentum",r:"US",role:"광 트랜시버",d:"DC 간·랙 간 광통신 부품. AI 대역폭 수요 직접 수혜."},
+   {n:"Amphenol",r:"US",role:"커넥터·케이블",d:"고속 인터커넥트 커넥터·케이블. 조용한 AI 수혜주."},
+   {n:"Corning",r:"US",role:"광섬유",d:"DC 광섬유·케이블. AI 트래픽 폭증 수혜."},
+   {n:"Monolithic Power / Navitas",r:"US",role:"전력반도체",d:"랙·보드 전력 공급(PMIC·GaN). 고밀도 급전의 핵심."},
+   {n:"이수페타시스",r:"KR",role:"고다층 PCB",d:"AI 가속기·스위치용 고다층기판(MLB) 공급. 국내 대표 수혜주."},
+   {n:"Celestica / Quanta",r:"TW",role:"ODM 조립",d:"하이퍼스케일러 맞춤형 서버·스위치 위탁 제조."}
+ ]},
+
+{code:"L5",ac:"--l5",key:"semis",name:"반도체 — 뜨거운 심장부",hot:true,
+ tag:"실제 AI 연산을 하는 가속기 + 그 옆의 초고속 메모리(HBM) — 성능의 상한",
+ easy:"AI의 '뇌세포'. 실제로 계산하는 칩(GPU)과, 정보를 담는 초고속 메모리(HBM)예요. 지금 가장 치열한 곳!",
+ overview:"AI 연산 그 자체이자 현 최대 격전지. ① 연산: GPU/가속기(NVIDIA·AMD)와 하이퍼스케일러 커스텀칩. ② 메모리: HBM이 성능의 실질적 상한을 정해 '메모리가 곧 병목'이며, SK하이닉스·삼성·마이크론 3사 과점(2026 캐파 완판, GM 60~70%). 이 칩들은 로봇의 두뇌(피지컬 AI)에도 그대로 들어간다.",
+ metric:"⚡ 자금·마진 최대 응축",
+ link:{down:"팹리스가 파운드리·장비·패키징에 지불",up:"웨이퍼·첨단 패키징 캐파 공급",density:5,scale:4},
+ firms:[
+   {n:"NVIDIA",r:"US",role:"AI 가속기 지배자",d:"Blackwell을 잇는 Vera Rubin 풀생산(2026 하반기 파트너 공급, 288GB HBM4, 50 PFLOPS). CUDA가 사실상 표준.",p:["Vera Rubin","Blackwell","NVLink","CUDA"],x:"Rubin Ultra(2027)·Feynman(2028)까지 연간 로드맵. 로봇용 GR00T·Jetson까지 확장하며 피지컬 AI 두뇌도 장악.",fwd:"FY26 매출 $216B(+65%), GM ~75%. FY27 컨센서스 ~$391B. Blackwell+Rubin 수주잔고 ~$500B, 2027까지 $1T+ 수요 가시성 언급."},
+   {n:"AMD",r:"US",role:"가속기 2위 · CPU",d:"Instinct MI300~MI400 가속기와 EPYC 서버 CPU. NVIDIA 유력 대항마.",p:["Instinct MI","EPYC","ROCm"],x:"MI455X에 삼성 HBM4 채택 등 공급망 다변화로 추격.",fwd:"데이터센터 GPU 매출 급성장 국면. MI400 세대가 27~28년 성장 관건."},
+   {n:"Broadcom",r:"US",role:"커스텀 XPU",d:"하이퍼스케일러 전용 AI칩을 함께 만드는 '숨은 승자'. (시스템 계층과 중첩)",p:["커스텀 XPU","AI 네트워킹"],x:"빅테크가 NVIDIA를 벗어나려 할수록 수혜."},
+   {n:"SK hynix",r:"KR",role:"HBM 1위",d:"HBM 점유 약 50~62%로 선두. NVIDIA Rubin용 HBM4 최대 물량 확보. DRAM 세계 1위 등극.",p:["HBM3E/HBM4","DRAM"],x:"AI 붐 최대 수혜 메모리. NVIDIA 물량 의존이 강점이자 리스크.",fwd:"2026 HBM 캐파 완판. HBM GM 60~70%. 용인 클러스터·M15X 증설로 27~28년 캐파 확대."},
+   {n:"Samsung",r:"KR",role:"메모리 · 파운드리",d:"HBM 반격('Samsung is back')하며 AMD MI455X 주력 HBM4 공급. DRAM·파운드리 동시 보유 유일 종합사.",p:["HBM4","DRAM","파운드리"],x:"메모리·파운드리 동시 보유가 잠재 강점. HBM 리더십 회복이 관건.",fwd:"2026 HBM 매출 전년比 3배 이상 목표. HBM4 세계 첫 양산 출하 발표. P4·테일러 팹 증설."},
+   {n:"Micron",r:"US",role:"HBM 3위",d:"HBM4 양산 가세, 컨슈머 접고 AI DC 메모리 집중. 48GB·2.8TB/s 스택 추진.",p:["HBM4","AI DC DRAM"],x:"미국 내 유일 메모리 3사 축 — 공급망 안보 가치.",fwd:"2026 CAPEX $180억→$200억 상향. 싱가포르·히로시마·미국 메가팹 증설."}
+ ],
+ subs:[
+   {n:"Intel",r:"US",role:"CPU·파운드리",d:"서버 CPU와 Gaudi 가속기, 파운드리 재건 시도(구조조정 국면)."},
+   {n:"Groq",r:"US",role:"추론칩(LPU)",d:"초저지연 추론 전용 칩. NVIDIA 로드맵에 일부 편입."},
+   {n:"Cerebras",r:"US",role:"웨이퍼스케일",d:"웨이퍼 한 장을 통째로 쓰는 초대형 AI 칩."},
+   {n:"Qualcomm",r:"US",role:"엣지·추론",d:"온디바이스·엣지 AI와 데이터센터 추론 진출."}
+ ]},
+
+{code:"L6",ac:"--l6",key:"fab",name:"칩 제조 · 장비 (전공정 · 후공정)",
+ tag:"칩을 실제로 만드는 곳 — 파운드리·노광·증착·검사·첨단 패키징·EDA·소부장",
+ easy:"그 뇌세포(칩)를 실제로 찍어내는 초정밀 공장과 장비들. 세계에서 몇 곳만이 할 수 있어요.",
+ overview:"설계된 칩을 물리적 실리콘으로 구현하는 계층. 전공정은 ASML EUV와 증착·식각 장비 과점이 관문, 파운드리(TSMC)가 생산을 맡는다. 후공정(패키징)에서는 여러 칩을 한 패키지로 붙이는 CoWoS·본딩이 지금 최대 물리 병목이다. HBM 적층엔 한국 소부장이 깊이 얽혀 있다.",
+ metric:"CoWoS·본딩 = 물리 병목",
+ link:{down:"팹·데이터센터가 전력 장기 구매(PPA)",up:"전력 공급·안정화",density:4,scale:3},
+ firms:[
+   {n:"TSMC",r:"TW",role:"파운드리 제왕",d:"NVIDIA·AMD·애플 첨단칩 위탁생산. CoWoS 첨단 패키징이 AI칩 공급 병목의 핵심.",p:["3nm/2nm","CoWoS"],x:"AI 하드웨어가 대만 한 곳에 쏠린 지정학 최대 급소.",fwd:"1Q26 매출 $35.9B·GM 66%. 2026 성장 +30%↑ 가이던스. CoWoS 캐파 26~27년 85%+ 선점(NVIDIA가 절반↑)."},
+   {n:"ASML",r:"NL",role:"EUV 노광 독점",d:"최첨단 EUV·High-NA 노광장비 세계 유일 공급. 미세공정의 절대 관문.",p:["EUV","High-NA EUV"],x:"이 장비 없이는 최첨단 칩 제조 불가. 대중 수출통제의 핵심 지렛대.",fwd:"2024~27 매출 CAGR ~11%·EPS ~18% 전망(자사 추정). High-NA 도입이 후반 성장 동력."},
+   {n:"AMAT / Lam / TEL / KLA",r:"US",role:"전공정 장비(WFE)",d:"증착·식각·계측·세정 등 웨이퍼 제조 장비 4강.",p:["증착/식각","계측"],x:"TEL(도쿄일렉트론)은 일본 축. 장비 없이는 파운드리도 없다."},
+   {n:"Synopsys / Cadence",r:"US",role:"칩 설계(EDA)",d:"반도체 설계 SW 양강. 모든 첨단칩 설계에 사실상 필수.",p:["EDA","IP"],x:"설계 단계의 관문. AI가 칩 설계에도 침투."},
+   {n:"ASE / Amkor",r:"TW",role:"후공정·패키징(OSAT)",d:"칩 조립·테스트·첨단 패키징 외주. TSMC CoWoS 캐파 보완.",p:["OSAT","2.5D/3D"],x:"패키징 캐파가 곧 AI칩 출하량 → 새 병목."},
+   {n:"한미반도체",r:"KR",role:"HBM 본더 1위",d:"HBM 적층 핵심 장비 'TC 본더' 글로벌 1위(약 71%). SK하이닉스·마이크론 주력 공급, 삼성 합류 논의.",p:["TC 본더","와이드 본더","하이브리드 본더"],x:"HBM 단수가 높아질수록 후공정 본더 중요성 급증 — AI 인프라의 숨은 핵심.",fwd:"2025 매출 5,767억(창사 최대). 2026 컨센 ~8,000억~1조·OP ~4,000억·OPM 40%+. 2027초 하이브리드 본더 공장 완공, 2028 겨냥 재평가 스토리."}
+ ],
+ subs:[
+   {n:"HPSP",r:"KR",role:"고압 수소 어닐링",d:"고압 어닐링 장비 사실상 독점(OPM ~50%). 2026E 매출 ~2,370억(+37%)."},
+   {n:"주성엔지니어링",r:"KR",role:"ALD 증착",d:"원자층증착 장비. SK하이닉스 1cnm 전환 수혜 구조."},
+   {n:"원익IPS",r:"KR",role:"증착 장비",d:"메모리 투자 회복의 직접 수혜 전공정 장비사."},
+   {n:"피에스케이 / 넥스틴",r:"KR",role:"세정·검사",d:"스트립·세정 및 패턴 검사 장비."},
+   {n:"세메스 / 한화세미텍",r:"KR",role:"본더 도전자",d:"삼성 자회사(세메스)·한화(하이브리드 본더)로 본딩 경쟁."},
+   {n:"BE Semiconductor(Besi)",r:"NL",role:"하이브리드 본딩",d:"차세대 하이브리드 본딩 장비 강자(AMAT 협업)."},
+   {n:"Advantest / Teradyne",r:"JP",role:"테스트",d:"AI칩·HBM 테스트 장비. 검사 수요 급증 수혜."},
+   {n:"Ibiden / Shinko",r:"JP",role:"패키지 기판",d:"ABF 등 첨단 패키지 기판 공급."},
+   {n:"Entegris",r:"US",role:"소재·정제",d:"고순도 소재·필터·가스 등 팹 소모재."}
+ ]},
+
+{code:"L7",ac:"--l7",key:"energy",name:"에너지 · 전력 (기반암)",
+ tag:"이 모든 걸 돌리는 전기 — 그리고 성장의 실질적 상한이 된 병목. ESS 포함",
+ easy:"AI가 먹는 '음식' = 전기. 요즘 전기가 부족해서 가스·원전·대형 배터리까지 총동원하고 있어요.",
+ overview:"스택의 기반암. DC 전력 수요가 폭증하며 '전기 확보'가 성장의 실질적 상한이 됐다. 근시일(24~36개월)엔 가스 발전이 승자, 2028년 이후엔 원전 재가동·SMR이 채운다. 전력망 연결이 4년 넘게 걸리자 ESS(대형 배터리)가 비하인드-더-미터 버퍼·백업으로 필수화됐다.",
+ metric:"9.8GW+ 원전 계약 · ESS 필수화",
+ link:{down:"발전·장비가 원자재·연료 구매",up:"소재·금속·연료 공급",density:4,scale:3},
+ firms:[
+   {n:"Constellation Energy",r:"US",role:"원전 운영",d:"미국 최대 원전 사업자. 스리마일(크레인) 재가동으로 MS에 835MW 20년 공급.",p:["원전 재가동","20년 PPA"],x:"'AI를 위한 원전 재가동'의 첫 상징적 딜.",fwd:"장기 PPA로 안정적 현금흐름 재평가. 발전 자산 가치 상승."},
+   {n:"GE Vernova / Siemens Energy",r:"US",role:"발전 설비",d:"가스터빈·그리드 장비. 근시일 전력 공급의 핵심(가스가 단기 승자).",p:["가스터빈","그리드"],x:"'전력이 곧 병목'인 국면에서 터빈 주문 폭주.",fwd:"가스터빈 수주잔고 수년치로 급증 — 매출·마진 개선 전망."},
+   {n:"Vertiv / Eaton / Schneider",r:"US",role:"전력 인프라",d:"변압기·스위치기어·UPS 등 그리드↔칩 전력 전달.",p:["변압기","스위치기어","UPS"],x:"변압기 리드타임이 DC 착공 일정을 좌우."},
+   {n:"Tesla Energy (Megapack)",r:"US",role:"ESS · 배터리",d:"Megapack/Megablock 대형 배터리로 DC 백업·그리드 버퍼. 4년+ 전력망 대기를 메움.",p:["Megapack 3","Megablock 20MWh"],x:"전력망 연결 지연 시대의 '즉시 급전' 해법. ESS 수요 급증의 상징.",fwd:"에너지 저장 부문이 고성장·고마진 축으로 부상. 휴스턴 신공장 증설."},
+   {n:"TerraPower / Oklo / X-energy / Kairos",r:"US",role:"SMR · 차세대 원전",d:"소형모듈원전 개발사. NVIDIA·게이츠(TerraPower)·아마존(X-energy)·구글(Kairos) 후원.",p:["SMR(Natrium/Aurora)"],x:"2028년 이후 본격화 — AI 전력난이 원자력 르네상스 견인."},
+   {n:"NextEra / Vistra",r:"US",role:"재생·원전 발전",d:"태양광·원전 대규모 발전으로 DC에 장기 전력 공급.",p:["태양광+저장","원전 PPA"],x:"빅테크 청정전력 PPA 상대. 발전 자산 재평가 수혜."}
+ ],
+ subs:[
+   {n:"Fluence",r:"US",role:"ESS 통합",d:"그리드급 ESS 통합·소프트웨어(AES·지멘스 JV)."},
+   {n:"CATL",r:"CN",role:"배터리 셀",d:"세계 최대 배터리 셀. ESS 셀 공급 지배적."},
+   {n:"BYD",r:"CN",role:"배터리·ESS",d:"블레이드 배터리 기반 대형 ESS."},
+   {n:"삼성SDI / LG에너지솔루션",r:"KR",role:"배터리 셀",d:"북미 ESS·백업 배터리 셀 공급 확대."},
+   {n:"Bloom Energy",r:"US",role:"연료전지",d:"온사이트 연료전지로 DC 즉시 급전."},
+   {n:"Quanta Services",r:"US",role:"전력망 건설",d:"송배전·그리드 인프라 시공 — DC 연결의 실행자."}
+ ]},
+
+{code:"L8",ac:"--l8",key:"raw",name:"원자재 · 소재 (최심부)",
+ tag:"칩·전력·배터리·로봇의 물질적 토대 — 지정학이 무기화하는 초크포인트",
+ easy:"칩·배터리·로봇을 만드는 '재료'. 특정 나라가 이걸 쥐고 있어서 국가 간 갈등의 씨앗이 돼요.",
+ overview:"모든 것의 최심부. 트랜지스터 하나를 새기기 전에 원자재가 먼저 중국·일본의 초크포인트를 통과해야 한다. 팹을 서방으로 옮겨도 웨이퍼·포토레지스트·소재가 단일 지역에 묶여 있으면 '공급망 다변화'는 보도자료에 불과하다. 원자재는 반도체·에너지·로봇(자석) 모두를 동시에 떠받친다.",
+ metric:"주기율표의 무기화",
+ link:null,
+ firms:[
+   {n:"실리콘 웨이퍼",r:"JP",role:"Shin-Etsu·SUMCO",d:"모든 첨단칩의 캔버스. 300mm 프라임 웨이퍼의 54~80%를 일본 2사가 장악.",p:["300mm 프라임 웨이퍼"],x:"파운드리(TSMC·삼성·인텔)를 다 써도 웨이퍼는 같은 일본 풀 → 다변화의 착시."},
+   {n:"포토레지스트 · 특수가스",r:"JP",role:"JSR·TOK·네온·헬륨",d:"노광에 쓰는 감광재와 네온·헬륨·불화수소 등 특수가스. 6N급 초고순도.",p:["포토레지스트","네온/헬륨/HF"],x:"교체 인증에 12~36개월 — 대체가 사실상 어려운 '원자 수준의 취약성'."},
+   {n:"갈륨 · 게르마늄 · 희토류",r:"CN",role:"중국 수출통제",d:"화합물 반도체·자석용. 중국이 채굴 70%·정제 90% 장악, 수출통제로 무기화.",p:["갈륨/게르마늄","네오디뮴 자석"],x:"희토류 자석은 노광장비와 로봇 모터 양쪽에 필수 — 반도체·로봇을 동시에 압박."},
+   {n:"인듐 · InP 기판",r:"CN",role:"광통신칩 소재",d:"AI 광통신칩(옵티컬)용 인듐인 기판. 중국 인듐 70% 장악, 통제 후 가격 +250%.",p:["InP 웨이퍼"],x:"GPU에 수십억 써도 이 금속에서 막힐 수 있는 숨은 급소."},
+   {n:"구리 · 알루미늄",r:"글로벌",role:"전력·냉각 배선",d:"DC 배선·냉각의 기본 금속. 데이터센터 1MW당 구리 약 27톤 소요.",p:["구리","알루미늄"],x:"DC가 전통 산업과 금속을 놓고 경쟁 — 구리 사상 최고가."},
+   {n:"ABF 기판",r:"JP/TW",role:"Ibiden·Unimicron",d:"첨단 패키징의 필수 기판 소재.",p:["ABF 서브스트레이트"],x:"CoWoS·고성능 패키지의 병목 소재 중 하나."},
+   {n:"리튬 (LFP)",r:"CN",role:"ESS·로봇 배터리",d:"ESS·백업·로봇 배터리의 핵심. LFP 셀은 중국 우위.",p:["리튬 셀"],x:"에너지(ESS)·로봇 계층과 원자재가 만나는 지점."},
+   {n:"우라늄",r:"글로벌",role:"원전 연료",d:"원전 재가동·SMR의 연료. 농축·공급망이 새 관심사.",p:["농축 우라늄"],x:"원자력 르네상스가 우라늄 수요를 재점화."}
+ ],
+ subs:[
+   {n:"금 (본딩와이어)",r:"글로벌",role:"패키징 소재",d:"칩 배선·본딩에 쓰이는 귀금속."},
+   {n:"폴리실리콘",r:"CN",role:"태양광·웨이퍼",d:"태양광 패널·웨이퍼 원료. 중국 집중."},
+   {n:"코발트 · 니켈",r:"글로벌",role:"배터리 소재",d:"일부 배터리 화학의 핵심 금속."}
+ ]}
+];
+
+/* ===== PHYSICAL AI / ROBOTICS VALUE CHAIN ===== */
+const ROBO=[
+{code:"R1",ac:"--r1",key:"rbrain",name:"로봇 두뇌 (VLA · 월드모델 · 엣지 컴퓨트)",
+ tag:"보고-이해하고-움직이는 로봇용 AI 모델과 몸에서 도는 추론 칩",
+ easy:"로봇의 '뇌'. 눈으로 보고 판단해 움직이도록 훈련하는 AI 모델과, 로봇 몸속에서 그걸 돌리는 칩이에요.",
+ overview:"로봇을 지능적으로 만드는 계층. VLA(Vision-Language-Action) 모델과 물리 세계를 시뮬레이션하는 '월드 모델'이 핵심이며, 이를 로봇 몸속 엣지 칩에서 실행한다. 위 스택의 파운데이션 모델(L2)·반도체(L5)를 그대로 끌어다 쓴다.",
+ metric:"VLA · 월드모델이 승부처",
+ link:{down:"완성체(OEM)가 두뇌 모델·엣지 칩 채택",up:"지능·자율성 제공",density:4,scale:3},
+ firms:[
+   {n:"NVIDIA",r:"US",role:"로봇 두뇌 플랫폼",d:"휴머노이드용 오픈 파운데이션 모델 Isaac GR00T, 월드모델 Cosmos, 시뮬레이터 Isaac Sim, 온보드 칩 Jetson Thor로 로봇 두뇌 전 계층 제공.",p:["Isaac GR00T","Cosmos","Jetson Thor"],x:"거의 모든 휴머노이드사가 학습·추론에 NVIDIA 스택 사용. 반도체 계층(L5)과 중첩.",fwd:"GR00T는 N1.6까지 업데이트. Figure·Apptronik·1X·Agility 등 다수 파트너. 로봇용 칩이 차세대 성장축."},
+   {n:"Google DeepMind",r:"US/UK",role:"Gemini Robotics",d:"로봇용 Gemini로 지각·추론·도구사용. 보스턴다이내믹스 전기 Atlas에 탑재(CES 2026).",p:["Gemini Robotics"],x:"프런티어 모델을 로봇 몸체로 이식 — 모델 계층(L2)과 중첩."},
+   {n:"Physical Intelligence",r:"US",role:"로봇 파운데이션 모델",d:"π(파이) 시리즈 범용 로봇 정책 모델을 개발하는 신흥 랩.",p:["π0 정책 모델"],x:"'로봇계의 OpenAI'를 지향 — 하드웨어 불문 범용 두뇌."},
+   {n:"Skild AI",r:"US",role:"로봇 지능 모델",d:"다양한 로봇에 이식 가능한 범용 로봇 지능 모델 개발.",p:["로봇 파운데이션 모델"],x:"하드웨어 독립적 '로봇 OS' 두뇌를 지향."},
+   {n:"Tesla AI (FSD · Cortex)",r:"US",role:"자체 로봇 두뇌",d:"Optimus용 FSD 신경망과 Cortex 슈퍼컴퓨터로 자체 두뇌를 수직 통합.",p:["FSD 신경망","Cortex 슈퍼컴"],x:"자동차·로봇이 같은 AI 스택을 공유하는 수직통합 전략."}
+ ],
+ subs:[
+   {n:"Qualcomm",r:"US",role:"엣지 추론 칩",d:"로봇·기기 온디바이스 추론용 저전력 칩."},
+   {n:"Hugging Face (LeRobot)",r:"US",role:"오픈 로봇 SW",d:"로봇 학습용 오픈소스 모델·데이터 허브."},
+   {n:"Figure (Helix)",r:"US",role:"자체 VLA",d:"Figure가 자체 개발한 로봇 VLA 모델(완성체 계층과 중첩)."}
+ ]},
+
+{code:"R2",ac:"--r2",key:"roem",name:"휴머노이드 완성체 (OEM)",
+ tag:"실제 로봇 완성품을 만드는 회사 — 데모에서 실배치로 넘어가는 국면",
+ easy:"실제 로봇 '완성품'을 만드는 회사들. 이제 공장·물류·가정에 조금씩 투입되기 시작했어요.",
+ overview:"로봇의 완성체를 설계·조립하는 계층. 2026년은 '데모 영상 → 실제 배치'로 넘어가는 변곡점으로, 미국(AI·자본 우위)과 중국(가성비·물량, 2025년 설치의 80%+·부품 70% 장악)이 경쟁한다. 대부분 아직 제한된 특정 작업에 투입된다.",
+ metric:"2026 출하 ~5만 대(+700%) 전망",
+ link:{down:"OEM이 액추에이터·감속기 대량 구매(원가의 ~50%)",up:"구동계(근육·관절) 공급",density:5,scale:5},
+ firms:[
+   {n:"Figure AI",r:"US",role:"AI 우선 휴머노이드",d:"Figure 03과 자체 VLA 'Helix'. BMW 스파턴버그 공장에 배치, BotQ 공장 연 1.2만 대.",p:["Figure 03","Helix VLA","BotQ 공장"],x:"기업가치 ~$39B로 급등. OpenAI 출신 배경, 자율 패키지 분류 장시간 실증.",fwd:"BotQ 연 1.2만 대 캐파. 수만 개 패키지 무중단 자율작업 시연 등 자율성 실증 가속."},
+   {n:"Tesla (Optimus)",r:"US",role:"수직통합 대량생산",d:"Optimus Gen3. 자체 액추에이터·칩·FSD·Cortex 슈퍼컴 보유, Fremont 라인 전환.",p:["Optimus Gen3","자체 액추에이터","FSD 두뇌"],x:"머스크는 로봇이 테슬라 가치의 80%가 될 것이라 주장. 원가 $20k대 목표.",fwd:"2026 CAPEX ~$20B(로봇 포함). Gen3 양산 램프가 '대량생산 명제'의 검증 분수령."},
+   {n:"Agility Robotics",r:"US",role:"물류 상용화 선두",d:"Digit. GXO·아마존·토요타에 실배치되어 유일하게 꾸준한 상업 매출 창출. RoboFab 연 1만 대.",p:["Digit","RoboFab"],x:"'데모 아닌 매출'을 내는 유일 사례 — 창고 토트 10만+ 처리 실적.",fwd:"미국 최초 전용 휴머노이드 공장 가동. 산업·물류 특화로 실적 가시성 확보."},
+   {n:"Apptronik",r:"US",role:"산업용 모듈러",d:"Apollo. Mercedes·GXO 파일럿, 모듈러 관절로 현장 정비 용이. NVIDIA GR00T 채택.",p:["Apollo"],x:"'중국 휴머노이드보다 먼저 상용화' 목표. 구글 주도 대형 투자.",fwd:"Series A $520M(총 $935M, 밸류 ~$5.5B). Jabil 위탁생산으로 캐파 확보."},
+   {n:"1X Technologies",r:"NO",role:"가정용 휴머노이드",d:"NEO. OpenAI 투자, 조용한 전기 모터로 가정 안전성 강조. 소비자 배송 시작($20k/월$499).",p:["NEO"],x:"2026년 '가정으로 배송되는 첫 휴머노이드' — 소비자 시장 개척."},
+   {n:"Boston Dynamics",r:"US/KR",role:"전기 Atlas",d:"현대차 소유. 전기 Atlas를 조지아 메타플랜트에 배치, Gemini Robotics 탑재, 2028년 연 3만 대 목표.",p:["전기 Atlas"],x:"현대 소유 — 자동차 제조력과 한국 부품 공급망에 직결(현대모비스 액추에이터·LG엔솔 배터리)."},
+   {n:"Unitree",r:"CN",role:"저가 대량",d:"G1(약 $13.5k)·H1/H2. 2025년 약 5,500대 출하. 바이트댄스·알리바바·텐센트 투자.",p:["G1 / H1 / H2"],x:"중국이 2025년 설치의 80%+·부품 70%를 쥔 '가성비 물량' 축의 대표."},
+   {n:"Rainbow Robotics",r:"KR",role:"아시아 대표 상장 순수주",d:"삼성전자 약 35% 자회사. RB-Y1 양팔 로봇과 Hubo 시리즈(KAIST 계보).",p:["RB-Y1","Hubo"],x:"삼성의 로봇 진출 교두보 — 아시아에서 가장 명확한 '순수 휴머노이드' 상장사."}
+ ],
+ subs:[
+   {n:"AgiBot",r:"CN",role:"물량 추격",d:"2025년 약 5,168대 출하한 중국 신흥 강자."},
+   {n:"UBTech",r:"CN",role:"산업 휴머노이드",d:"Walker S2 등으로 공장 배치 확대."},
+   {n:"XPeng (IRON)",r:"CN",role:"EV사 진출",d:"EV 제조력을 로봇으로 이전(IRON, 고자유도)."},
+   {n:"Fourier",r:"CN",role:"의료·재활",d:"GR 시리즈로 재활·헬스케어 특화."},
+   {n:"Sanctuary AI",r:"CA",role:"정교한 손",d:"Phoenix·Carbon으로 손 조작(dexterity) 집중."},
+   {n:"Neura Robotics",r:"EU",role:"유럽 대표",d:"4NE-1 등 유럽 휴머노이드 간판."},
+   {n:"LG (CLOiD)",r:"KR",role:"가정용 로봇",d:"가정용 로봇 CLOiD로 소비자 시장 진출."}
+ ]},
+
+{code:"R3",ac:"--r3",key:"actuator",name:"구동계 — 액추에이터 · 감속기",
+ tag:"로봇의 '근육과 관절' — 로봇 원가의 절반을 차지하는 최대 부품",
+ easy:"로봇의 '근육과 관절'. 원가의 절반을 차지하는, 가장 비싸고 핵심적인 부품이에요.",
+ overview:"모터+감속기+드라이버로 이뤄진 액추에이터가 로봇 관절을 움직인다. 휴머노이드 한 대에 50~90개가 들어가고, 이것이 전체 원가의 50~70%를 차지한다. 그 중 감속기(정밀 기어)가 액추에이터 원가의 30~50%로 최대 병목이며, 한국이 유독 강한 영역이다.",
+ metric:"⚙️ BOM 최대 (원가 50~70%)",
+ link:{down:"구동계에 모터·센서·컴퓨트 결합",up:"센서·엣지 두뇌·전력 공급",density:4,scale:3},
+ firms:[
+   {n:"Harmonic Drive",r:"JP",role:"하모닉 감속기 원조",d:"하모닉(스트레인웨이브) 감속기의 세계 표준. 관절 정밀 토크의 핵심.",p:["Strain-wave 감속기"],x:"일본 정밀공학 강점의 상징 — 고정밀 소형 관절의 사실상 표준."},
+   {n:"Nabtesco",r:"JP",role:"RV 감속기 1위",d:"사이클로이드(RV) 감속기 세계 1위. 대형·고토크 관절용.",p:["RV 감속기"],x:"산업로봇 기반의 고신뢰 감속기 강자."},
+   {n:"Leader Drive / Green Harmonic",r:"CN",role:"중국 하모닉",d:"테슬라 등에 스트레인웨이브 감속기를 공급하며 급성장한 중국 업체.",p:["하모닉 감속기"],x:"중국의 가성비 감속기 부상 — 원가 파괴 축."},
+   {n:"Hyundai Mobis",r:"KR",role:"Atlas 액추에이터",d:"보스턴다이내믹스 차세대 전기 Atlas에 액추에이터를 공급.",p:["로봇 액추에이터"],x:"CES 2026 '한국 부품이 Atlas에' 신호 — 자동차 부품 역량을 로봇으로 이전.",fwd:"Atlas 상용 공급으로 글로벌 로봇 부품 시장 진입. 한국 부품 강국의 대표 프록시."},
+   {n:"LG (Axium)",r:"KR",role:"액추에이터 모듈",d:"모터+드라이버+감속기 통합 브랜드 Axium(2027 상용). 연 4,100만 개 모터 양산 경험 활용.",p:["Axium 액추에이터"],x:"가전 모터 양산력을 로봇으로 이전. 계열 LG이노텍은 로봇 비전 담당.",fwd:"2027년 상용화 목표. 자체 CLOiD 로봇에 우선 적용 후 외부 공급 확대 계획."},
+   {n:"SPG",r:"KR",role:"3종 감속기 통합",d:"유성·하모닉·사이클로이드 3종을 모두 양산하는 드문 통합 업체.",p:["정밀 감속기 3종"],x:"글로벌 기준으로도 3종을 다 만드는 희소 챌린저 — 한국 로봇 부품 클러스터의 핵심."}
+ ],
+ subs:[
+   {n:"Nidec",r:"JP",role:"모터",d:"정밀 소형 모터 글로벌 강자."},
+   {n:"Schaeffler",r:"EU",role:"통합 액추에이터",d:"베어링·롤러스크류·액추에이터 통합. Humanoid AI에 100만+ 관절 공급 계약."},
+   {n:"Allegro",r:"US",role:"모션 센서 IC",d:"모터 제어용 자기 센서·전력 IC."},
+   {n:"Sanhua",r:"CN",role:"열관리·부품",d:"테슬라 공급망의 부품·열관리 업체."}
+ ]},
+
+{code:"R4",ac:"--r4",key:"rsensor",name:"센서 · 엣지 컴퓨트 · 배터리",
+ tag:"로봇의 감각기관·소뇌·심장 — 힘 센서, 몸속 칩, 배터리",
+ easy:"로봇의 '감각기관과 심장'. 힘을 느끼는 센서, 몸속에서 판단하는 칩, 그리고 배터리예요.",
+ overview:"로봇이 세상을 느끼고(센서), 실시간으로 판단하며(엣지 컴퓨트), 오래 움직이게(배터리) 하는 계층. 특히 촉각·힘/토크 센서와 정교한 손(dexterity)이 아직 가장 큰 기술 난제다. 배터리에선 한국 셀 3사가 로봇 전용 라인을 빠르게 준비 중이다.",
+ metric:"촉각·손 조작이 최대 난제",
+ link:{down:"부품이 희토류 자석·소재를 필요로 함",up:"자석·배터리 소재 공급",density:4,scale:3},
+ firms:[
+   {n:"ATI / OnRobot",r:"US",role:"힘·토크 센서",d:"6축 힘/토크 센서의 소수 전문 공급자.",p:["6축 F/T 센서"],x:"정밀 조작의 핵심 병목 — 교정·계측 난도가 높다."},
+   {n:"LG Innotek",r:"KR",role:"로봇 비전",d:"로봇 비전(카메라·센싱) 시스템 양산, 올해 수천억 원대 초기 매출.",p:["로봇 비전 모듈"],x:"카메라·센싱에서 한국 부품의 강점 축."},
+   {n:"NVIDIA (Jetson Thor)",r:"US",role:"엣지 두뇌 칩",d:"로봇 몸속에서 두뇌 모델을 실행하는 온보드 추론 컴퓨트.",p:["Jetson Thor"],x:"로봇의 '소뇌' — 반도체(L5)·로봇 두뇌(R1)와 중첩."},
+   {n:"삼성SDI",r:"KR",role:"로봇용 배터리",d:"휴머노이드 특화 전고체 배터리 공개, 2027 하반기 양산 목표. 현대와 로봇 배터리 공동개발 MOU.",p:["전고체 배터리"],x:"로봇 특화 배터리 라인업이 예상보다 빠르게 형성."},
+   {n:"LG에너지솔루션",r:"KR",role:"Atlas 배터리",d:"보스턴다이내믹스 Atlas의 배터리 공급사(46-시리즈 셀, 2028 현대 미국공장 배치).",p:["46-시리즈 셀"],x:"로봇 전용 셀 공급 본격화의 대표 사례."}
+ ],
+ subs:[
+   {n:"Livox",r:"CN",role:"LiDAR",d:"저가 LiDAR로 로봇·자율주행 센싱 공급."},
+   {n:"Intel RealSense",r:"US",role:"뎁스 카메라",d:"깊이 인식 카메라(예: Unitree G1 채택)."},
+   {n:"촉각센서 스타트업",r:"글로벌",role:"택타일",d:"손끝 촉각·압력 센싱을 개발하는 신흥 업체들."}
+ ]},
+
+{code:"R5",ac:"--r5",key:"rmaterial",name:"로봇 소재 — 희토류 자석 · 정밀 부품",
+ tag:"로봇 근육의 힘을 내는 자석 — 그리고 원자재(L8)와 직결되는 급소",
+ easy:"로봇 모터의 힘을 내는 '자석'의 재료. 대부분 중국이 쥐고 있어 공급이 늘 불안해요.",
+ overview:"로봇 밸류체인의 최심부이자 위 스택의 원자재(L8)와 직접 만나는 지점. 고토크 모터에 필수인 네오디뮴 자석은 중국이 채굴 69%·가공 90%를 장악해, 로봇 대량생산의 실질적 상한이 될 수 있다. 정밀 볼스크류·베어링도 인증·캐파가 빡빡한 숨은 병목이다.",
+ metric:"중국 자석 90% · Optimus 제약 요인",
+ link:null,
+ firms:[
+   {n:"희토류 영구자석 (NdFeB)",r:"CN",role:"고토크 자석",d:"네오디뮴-철-붕소 자석. 고출력 모터의 필수재로 중국이 채굴 69%·가공 90% 장악.",p:["NdFeB 자석"],x:"머스크가 Optimus 생산에 자석 제약을 공개 언급 — 원자재(L8) 희토류와 직결되는 급소."},
+   {n:"정밀 볼스크류 · 베어링",r:"글로벌",role:"선형 구동·지지",d:"직선 운동용 롤러/볼 스크류와 고내구 베어링. 대량생산 캐파가 빡빡.",p:["롤러 스크류","정밀 베어링"],x:"감속기만큼이나 인증·정밀도 요구가 높은 숨은 병목."}
+ ],
+ subs:[
+   {n:"경량 구조재",r:"글로벌",role:"프레임 소재",d:"고강도·경량 알루미늄·복합소재로 로봇 뼈대 구성."},
+   {n:"열관리 소재",r:"글로벌",role:"방열",d:"고밀도 관절·컴퓨트의 발열을 잡는 방열 소재."}
+ ]}
+];
+
+const ORBITS=[
+{ico:"DAT",key:"data",name:"데이터 · 학습 자원 (AI의 연료)",touch:"모델 계층",
+ tag:"모델을 똑똑하게 만드는 '연료' — 데이터 없이는 지능도 없다",
+ overview:"모델(L2)이 반도체가 '뇌세포'라면, 데이터는 그 뇌가 먹고 자라는 '양분'이다. 웹 크롤링 데이터가 고갈되면서, 사람이 다듬은 고품질 데이터·전문가 데이터·합성 데이터, 그리고 뉴스·커뮤니티의 데이터 라이선싱이 새로운 전장이 됐다.",
+ firms:[
+   {n:"Scale AI · Surge AI",r:"US",role:"데이터 라벨링",d:"사람이 데이터를 다듬고 평가해 모델 품질을 끌어올리는 핵심 공급자.",p:["데이터 라벨링","RLHF 데이터"],x:"고품질 데이터가 부족해질수록 가치가 급등."},
+   {n:"데이터 라이선싱",r:"US",role:"콘텐츠 계약",d:"뉴스·출판·커뮤니티(예: Reddit)가 학습 데이터를 유료로 제공.",p:["라이선스 계약"],x:"저작권 분쟁과 데이터 시장화가 동시에 진행."},
+   {n:"합성 데이터",r:"글로벌",role:"AI가 만든 데이터",d:"실제 데이터가 부족한 영역을 AI가 생성한 데이터로 보완.",p:["합성 데이터셋"],x:"데이터 고갈 시대의 유력한 돌파구."}
+ ]},
+{ico:"DEF",key:"defense",name:"국방 · 국가안보",touch:"앱·모델 · 반도체(수출통제)",
+ tag:"AI가 지휘·정보·자율무기로 들어가며 방산이 소프트웨어화",
+ overview:"AI가 정보분석·지휘결정·자율 시스템으로 들어가며 방산이 소프트웨어 중심으로 재편된다. 국가안보 논리가 반도체·클라우드 정책(수출통제)과 직결된다.",
+ firms:[
+   {n:"Palantir",r:"US",role:"AI 운영체계",d:"Gotham·Foundry·AIP로 국방·정부·기업 의사결정에 AI 적용.",p:["Gotham","Foundry","AIP"],x:"데이터를 실전 의사결정으로 바꾸는 운영 계층. 앱 계층과 중첩.",fwd:"정부·상업 부문 동반 성장으로 매출 고성장 지속 전망."},
+   {n:"Anduril",r:"US",role:"자율 방산",d:"Lattice OS와 자율 드론·센서. AI 네이티브 방산 신흥 강자.",p:["Lattice OS","자율 드론"],x:"'소프트웨어가 먼저인 방산'으로 전통 조달 모델에 도전."},
+   {n:"Lockheed · RTX 등",r:"US",role:"기존 방산",d:"전통 방산 대기업이 기존 플랫폼에 AI 통합.",p:["AI 통합 무기체계"],x:"신흥사와 협업·경쟁하며 AI를 흡수."}
+ ]},
+{ico:"SPC",key:"space",name:"우주 · 연결성",touch:"클라우드 · 에너지",
+ tag:"위성 통신으로 오지 인프라를 잇고, 궤도 컴퓨팅까지 논의",
+ overview:"저궤도 위성망이 오지 DC·연결성을 제공하고, 위성 영상은 AI 분석의 원천 데이터가 된다. 발사 비용 하락이 우주 인프라의 전제.",
+ firms:[
+   {n:"SpaceX / Starlink",r:"US",role:"발사·위성망",d:"저궤도 위성통신·저비용 발사. 오지 연결성과 우주 컴퓨팅 구상.",p:["Starlink","Starship"],x:"발사 단가 하락이 우주 인프라 전체의 전제."},
+   {n:"Amazon (Kuiper)",r:"US",role:"위성 인터넷",d:"스타링크 대항 위성망. AWS와 결합.",p:["Kuiper"],x:"'우주+클라우드' 연결성 전략."},
+   {n:"Planet 등",r:"US",role:"지구관측 AI",d:"위성 영상+AI로 농업·기후·안보 인사이트.",p:["위성 영상","분석 API"],x:"AI 모델의 실세계 데이터 공급원."}
+ ]},
+{ico:"CRP",key:"crypto",name:"크립토 · 디지털 자산",touch:"에너지 · 클라우드",
+ tag:"전력·부지·GPU 인프라의 상호 전환, 그리고 에이전트 결제",
+ overview:"크립토 채굴로 확보한 전력·부지·냉각이 AI DC로 빠르게 전환된다(CoreWeave가 대표 사례). 반대로 AI 에이전트의 자율 결제 수단으로 스테이블코인이 재조명. 두 산업이 '전력'과 '결제'에서 맞닿는다.",
+ firms:[
+   {n:"Core Scientific / IREN / TeraWulf",r:"US",role:"전력·DC 전환",d:"채굴 인프라(전력·부지·냉각)를 AI DC로 전환하는 사업자.",p:["전력·부지","HPC 호스팅"],x:"확보한 전력 계약이 AI 시대 핵심 자산으로 재평가."},
+   {n:"CoreWeave",r:"US",role:"채굴→AI",d:"크립토에서 GPU 클라우드로 전환한 대표 사례. (클라우드 계층 중첩)",p:["GPU Cloud"],x:"'크립토→AI 인프라' 전환의 상징."},
+   {n:"스테이블코인 · 온체인 결제",r:"US",role:"에이전트 결제",d:"AI 에이전트의 자율 거래·소액결제 레일로 재조명.",p:["스테이블코인"],x:"자율 에이전트 경제가 커질수록 접점 확대."}
+ ]},
+{ico:"FIN",key:"finance",name:"금융 혁신 · 자본",touch:"전 계층(자본 조달)",
+ tag:"이 붐을 굴리는 돈 — 슈퍼사이클 CAPEX, 국부펀드, 사모대출",
+ overview:"AI 인프라는 역사상 최대급 설비투자(CAPEX) 사이클을 일으키고, 그 자금 조달 구조 자체가 산업이 됐다. 빅테크 현금, 국부펀드, DC 담보 사모대출이 새 축이며, AI가 트레이딩·리스크·핀테크를 재편한다.",
+ firms:[
+   {n:"빅테크 CAPEX 슈퍼사이클",r:"US",role:"설비투자",d:"MS·구글·아마존·메타·NVIDIA의 시총·CAPEX가 시장을 견인.",p:["DC CAPEX"],x:"소수 기업의 투자 결정이 반도체·전력 산업 전체를 좌우."},
+   {n:"SoftBank / MGX / 국부펀드",r:"US",role:"초대형 자본",d:"Stargate($500B) 등 초대형 프로젝트에 자본 공급.",p:["Stargate 투자"],x:"국가·국부펀드 단위 자본이 AI 인프라로 유입."},
+   {n:"사모대출(Private Credit)",r:"US",role:"인프라 금융",d:"DC 건설 자금을 대는 새 금융 축.",p:["프로젝트 파이낸싱"],x:"은행 넘어선 사모 자본이 물리 인프라를 떠받침."},
+   {n:"거래소 · 핀테크",r:"US",role:"금융 자동화",d:"AI가 트레이딩·리스크·응대를 자동화하며 금융 재편.",p:["AI 트레이딩"],x:"금융이 AI의 대형 수요처이자 실험장."}
+ ]},
+{ico:"GOV",key:"gov",name:"거버넌스 · 안전 · 규제",touch:"전 계층을 감싼다",
+ tag:"이 거대한 힘을 어떻게 통제할 것인가",
+ overview:"AI가 강력해질수록 '어떻게 안전하게, 공정하게 쓸 것인가'가 산업의 성패를 가르는 변수가 된다. 각국 규제, 안전성 연구, 모델 평가, 저작권·개인정보가 여기에 속한다. 기술을 '가능하게' 하는 계층이 아니라 '방향을 정하는' 계층이다.",
+ firms:[
+   {n:"각국 정부 · EU AI Act",r:"EU",role:"규제 프레임",d:"위험도 기반 규제로 AI 사용의 규칙을 정한다.",p:["AI Act","수출통제"],x:"규제가 기술 확산 속도와 지형을 바꾼다."},
+   {n:"AI 안전 연구·평가",r:"글로벌",role:"안전성·evals",d:"모델의 위험을 시험(레드팀)하고 평가하는 기관·팀.",p:["안전성 평가","레드팀"],x:"프런티어 모델 배포의 전제 조건으로 부상."},
+   {n:"저작권 · 개인정보",r:"글로벌",role:"법·윤리",d:"학습 데이터의 권리와 프라이버시를 둘러싼 분쟁.",p:["저작권 소송","프라이버시"],x:"데이터 계층과 직접 충돌하는 핵심 쟁점."}
+ ]}
+];
+
+/* ===== master map ===== */
+const mapFlow=document.getElementById('mapFlow');
+LAYERS.forEach(L=>{
+  const row=document.createElement('div');
+  row.className='mrow';row.style.setProperty('--ac',`var(${L.ac})`);row.tabIndex=0;row.setAttribute('role','button');
+  row.innerHTML=`<span class="mcode">${L.code}</span><span class="mname">${L.name.replace(' — 뜨거운 심장부','')}</span>${L.hot?'<span class="mhot">⚡</span>':''}<span class="mmetric">${L.metric||''}</span>`;
+  row.addEventListener('click',()=>openLayer(L));
+  row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLayer(L);}});
+  mapFlow.appendChild(row);
+  if(L.link){
+    const lk=document.createElement('div');lk.className='mlink';
+    lk.innerHTML=`<span class="arrow">↓↑</span><span class="md">↓ ${L.link.down}</span><span class="mu">↑ ${L.link.up}</span><span class="mbar"><i style="width:${L.link.scale*20}%"></i></span><span class="mdens" title="관계 결속도">${dots(L.link.density)}</span>`;
+    mapFlow.appendChild(lk);
+  }
+});
+const mapOrbits=document.getElementById('mapOrbits');
+ORBITS.forEach(O=>{
+  const p=document.createElement('div');p.className='opill';p.tabIndex=0;p.setAttribute('role','button');
+  p.innerHTML=`<b>${O.ico}</b> ${O.name}`;
+  p.addEventListener('click',()=>openOrbit(O));
+  p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOrbit(O);}});
+  mapOrbits.appendChild(p);
+});
+
+/* ===== stack renderer (reused for main + robotics) ===== */
+function firmCard(f,ctx){
+  const b=document.createElement('button');b.className='firm';
+  const sh=stockHref(f.n);
+  b.innerHTML=`<div class="firm-top"><span class="firm-name">${f.n}</span><span class="firm-side">${sh?'<span class="stockbtn" role="link" tabindex="0" aria-label="주가 보기">주가 ↗</span>':''}<span class="firm-reg">${f.r}</span></span></div>
+    <span class="firm-role">${f.role}</span><span class="firm-desc">${f.d}</span>
+    ${f.fwd?`<span class="firm-fwd">▸ ${f.fwd}</span>`:''}`;
+  b.style.setProperty('--ac',`var(${ctx.ac})`);
+  b.addEventListener('click',()=>openFirm(f,ctx));
+  if(sh){const sb=b.querySelector('.stockbtn');
+    const go=e=>{e.stopPropagation();e.preventDefault();window.open(sh,'_blank','noopener');};
+    sb.addEventListener('click',go);
+    sb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e);});
+  }
+  return b;
+}
+function subLabel(L){
+  if(L.key==='raw'||L.key==='rmaterial')return '그 외 소재';
+  if(L.key==='energy')return 'ESS · 배터리 · 그리드 협력';
+  if(['rbrain','roem','actuator','rsensor'].includes(L.key))return '협력 · 추격 기업';
+  return '소부장 · 협력 계층';
+}
+function renderStack(container,arr){
+  arr.forEach(L=>{
+    const el=document.createElement('div');el.className='layer';el.style.setProperty('--ac',`var(${L.ac})`);
+    const head=document.createElement('div');head.className='layer-head';head.tabIndex=0;head.setAttribute('role','button');
+    head.innerHTML=`<span class="layer-code">${L.code}</span><div class="layer-meta">
+      <div class="layer-name">${L.name}${L.hot?'<span class="hot-badge">⚡ 최대 격전지</span>':''}</div>
+      <div class="layer-tag"><span class="t-easy">${L.easy||''}</span><span class="t-exp">${L.tag}</span></div></div><span class="layer-more">계층 설명 →</span>`;
+    head.addEventListener('click',()=>openLayer(L));
+    head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLayer(L);}});
+    el.appendChild(head);
+    const firms=document.createElement('div');firms.className='firms';
+    L.firms.forEach(f=>firms.appendChild(firmCard(f,{ac:L.ac,kick:L.code+' · '+L.name})));
+    el.appendChild(firms);
+    if(L.subs&&L.subs.length){
+      const sw=document.createElement('div');sw.className='subs-wrap';
+      const lbl=document.createElement('div');lbl.className='subs-lbl';lbl.textContent=subLabel(L);sw.appendChild(lbl);
+      const subs=document.createElement('div');subs.className='subs';
+      L.subs.forEach(s=>{
+        const c=document.createElement('button');c.className='sub';c.style.setProperty('--ac',`var(${L.ac})`);
+        c.innerHTML=`${s.n}<span class="sr">${s.r}</span>`;
+        c.addEventListener('click',()=>openFirm(s,{ac:L.ac,kick:L.code+' · '+L.name+' · 협력'}));
+        subs.appendChild(c);
+      });
+      sw.appendChild(subs);el.appendChild(sw);
+    }
+    container.appendChild(el);
+    if(L.link){
+      const c=document.createElement('div');c.className='conn';
+      c.innerHTML=`<div class="cline">↓↑</div><div class="cbody">
+        <span class="cd">↓ 자금·수요: ${L.link.down}</span>
+        <span class="cbar"><i style="width:${L.link.scale*20}%"></i></span>
+        <span class="cdens" title="관계 결속도">${dots(L.link.density)}</span>
+        <span class="cu">↑ 공급: ${L.link.up}</span></div>`;
+      container.appendChild(c);
+    }
+  });
+}
+renderStack(document.getElementById('stack'),LAYERS);
+renderStack(document.getElementById('roboStack'),ROBO);
+
+/* ===== orbits ===== */
+const orbitEl=document.getElementById('orbits');
+ORBITS.forEach(O=>{
+  const el=document.createElement('div');el.className='orbit';el.tabIndex=0;el.setAttribute('role','button');
+  const head=document.createElement('div');
+  head.innerHTML=`<div class="orbit-h"><span class="orbit-ico">${O.ico}</span><span class="orbit-name">${O.name}</span></div><div class="orbit-tag">${O.tag}</div>`;
+  head.style.cursor='pointer';
+  head.addEventListener('click',e=>{e.stopPropagation();openOrbit(O);});
+  el.addEventListener('click',()=>openOrbit(O));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOrbit(O);}});
+  const firms=document.createElement('div');firms.className='firms';
+  O.firms.forEach(f=>firms.appendChild(firmCard(f,{ac:'--orbit',kick:O.name})));
+  el.appendChild(head);el.appendChild(firms);orbitEl.appendChild(el);
+});
+
+/* ===== drawer ===== */
+const overlay=document.getElementById('overlay'),drawer=document.getElementById('drawer');
+const dKick=document.getElementById('dKick'),dTitle=document.getElementById('dTitle'),dTags=document.getElementById('dTags'),dBody=document.getElementById('dBody'),dAccent=document.getElementById('dAccent');
+let lastFocus=null;
+function openDrawer(){lastFocus=document.activeElement;overlay.classList.add('on');drawer.classList.add('on');document.body.classList.add('no-scroll');document.getElementById('dBody').scrollTop=0;document.getElementById('closeBtn').focus();}
+function closeDrawer(){overlay.classList.remove('on');drawer.classList.remove('on');document.body.classList.remove('no-scroll');if(lastFocus)lastFocus.focus();}
+overlay.addEventListener('click',closeDrawer);
+document.getElementById('closeBtn').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('on'))closeDrawer();});
+/* mobile: swipe down on the sheet header to close */
+(function(){
+  const top=document.querySelector('.drawer-top');let sy=null;
+  top.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;},{passive:true});
+  top.addEventListener('touchmove',e=>{
+    if(sy===null)return;const dy=e.touches[0].clientY-sy;
+    if(dy>0)drawer.style.transform=`translateY(${dy}px)`;
+  },{passive:true});
+  top.addEventListener('touchend',e=>{
+    if(sy===null)return;const dy=e.changedTouches[0].clientY-sy;sy=null;
+    drawer.style.transform='';
+    if(dy>90)closeDrawer();
+  },{passive:true});
+})();
+function setAccent(v){dAccent.style.setProperty('--dac',`var(${v})`);dBody.parentElement.style.setProperty('--dac',`var(${v})`);dKick.style.setProperty('--dac',`var(${v})`);}
+function openLayer(L){
+  setAccent(L.ac);dKick.textContent=`${L.code} · 계층 개요`;
+  dTitle.textContent=L.name.replace(' — 뜨거운 심장부','');
+  dTags.innerHTML=(L.metric?`<span class="dtag">${L.metric}</span>`:'')+L.firms.map(f=>`<span class="dtag">${f.n}</span>`).join('');
+  let flow='';
+  if(L.link)flow=`<h4>아래 계층과의 관계</h4><p style="color:var(--muted)">↓ 자금·수요: ${L.link.down}<br>↑ 공급: ${L.link.up}<br>관계 결속도 ${dots(L.link.density)} · 거래 규모 ${'▮'.repeat(L.link.scale)}${'▯'.repeat(5-L.link.scale)}</p>`;
+  dBody.innerHTML=`<h4>쉽게 말하면</h4><p>${L.easy||''}</p><h4>이 계층이 하는 일</h4><p>${L.overview}</p>${flow}
+    <h4>대표 기업</h4><p style="color:var(--muted)">아래 카드/칩을 눌러 개별 상세와 전망을 볼 수 있습니다.</p>`;
+  openDrawer();
+}
+function openFirm(f,ctx){
+  setAccent(ctx.ac);dKick.textContent=ctx.kick;dTitle.textContent=f.n;
+  dTags.innerHTML=`<span class="dtag">${REG[f.r]||f.r} (${f.r})</span><span class="dtag">${f.role}</span>`;
+  const sh=stockHref(f.n);
+  let html=sh?`<a class="stocklink" href="${sh}" target="_blank" rel="noopener">📈 네이버 증권에서 ${f.n} 주가 보기 →</a>`:'';
+  html+=`<h4>개요</h4><p>${f.d}</p>`;
+  if(f.x)html+=`<h4>AI 생태계에서의 역할</h4><p>${f.x}</p>`;
+  if(f.p)html+=`<h4>핵심 상품 · 사업 영역</h4><div class="prod">${f.p.map(p=>`<span>${p}</span>`).join('')}</div>`;
+  if(f.fwd)html+=`<h4>실적 · 전망</h4><div class="fwd-box">${f.fwd}<span class="cav">※ 공시·증권가·시장조사 기반 추정치(2026년 중반). 변동성 큼 · 투자 자문 아님.</span></div>`;
+  dBody.innerHTML=html;openDrawer();
+}
+function openOrbit(O){
+  setAccent('--orbit');dKick.textContent='인접 프런티어';dTitle.textContent=O.name;
+  dTags.innerHTML=`<span class="dtag">접점: ${O.touch}</span>`+O.firms.map(f=>`<span class="dtag">${f.n}</span>`).join('');
+  dBody.innerHTML=`<h4>이 섹터가 AI와 맞닿는 지점</h4><p>${O.overview}</p><h4>대표 플레이어</h4><p style="color:var(--muted)">아래 카드를 눌러 상세를 확인하세요.</p>`;
+  openDrawer();
+}
+function openGlossary(){
+  setAccent('--l2');dKick.textContent='GLOSSARY';dTitle.textContent='한눈에 보는 용어 사전';
+  dTags.innerHTML=`<span class="dtag">초심자용 · 쉬운 설명</span>`;
+  dBody.innerHTML=`<p style="color:var(--muted)">이 지도에 자주 나오는 말들을 최대한 쉽게 풀었어요.</p><dl class="gloss">${GLOSSARY.map(g=>`<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join('')}</dl>`;
+  openDrawer();
+}
+document.getElementById('glossBtn').addEventListener('click',openGlossary);
+
+/* ===== mode toggle ===== */
+const modeSeg=document.getElementById('modeSeg'),modeHint=document.getElementById('modeHint');
+modeSeg.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const m=b.dataset.mode;
+  document.body.classList.toggle('easy',m==='easy');
+  [...modeSeg.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===m));
+  modeHint.textContent=(m==='easy')?'‘전문가 모드’로 바꾸면 소부장·협력사와 실적·시장 전망까지 펼쳐집니다.':'각 계층·기업 카드를 눌러 상세와 전망을 확인하세요.';
+});
+</script>
+</body>
+</html>
